@@ -1,0 +1,7 @@
+sample,group,n,revised
+random,all,150,31
+random,reviewed_or_audited,54,31
+random,unaudited,96,0
+exploratory,all,48,17
+exploratory,reviewed_or_audited,23,17
+exploratory,unaudited,25,0
