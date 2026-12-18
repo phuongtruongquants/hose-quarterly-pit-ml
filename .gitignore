@@ -1,0 +1,27 @@
+# Secrets & credentials
+.env
+.env.*
+
+# Licensed vendor data and everything derived from it at firm level
+data/
+outputs/
+*.parquet
+P/
+100PB/
+Announcement Date_Bloomberg/
+plans/**/02_pilot_sample_with_features.csv
+plans/**/03_validation_vs_hand_audit.csv
+plans/**/05_oos_predictions.csv
+
+# Manuscript, course material and documents (not for this repository)
+drafts/
+*.docx
+*.pptx
+*.pdf
+*.xlsx
+
+# Python cache & OS files
+__pycache__/
+*.py[cod]
+.venv*/
+.DS_Store
