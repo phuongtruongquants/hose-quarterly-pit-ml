@@ -12,7 +12,7 @@ OUT = Path(__file__).resolve().parent
 
 
 def sample() -> pd.DataFrame:
-    r = pd.read_csv(ROOT / "outputs/tables/table_posthoc_random_audit_150.csv")
+    r = pd.read_csv(ROOT / "outputs/tables/table_random_audit_150.csv")
     r = r[r["tag"] == "Reviewed or audited"].assign(source="random")
     r[["fiscal_year", "period"]] = r["quarter"].str.split("-", expand=True)
     r = r.rename(columns={"first_filing_npat_vnd": "first_npat"})[

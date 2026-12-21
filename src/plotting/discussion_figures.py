@@ -7,7 +7,7 @@ from matplotlib.ticker import FuncFormatter
 from src.plotting.style import ACCENT, DIAG, GREY, HAIR, INK, PALE, TABLES, canvas, panel_title, quiet, save, signed
 
 MINUS = FuncFormatter(lambda v, _: f"{v:g}".replace("-", "−"))
-CHECKS = pd.read_csv(TABLES / "table_posthoc_model_design_checks.csv")
+CHECKS = pd.read_csv(TABLES / "table_model_design_checks.csv")
 
 
 def _primary():
@@ -89,7 +89,7 @@ def fig5_1():
 
 def fig5_2():
     """Every Elastic Net set-up tried, as one dot each."""
-    grid = pd.read_csv(TABLES / "table_posthoc_penalty_grid.csv"); grid = np.sort(grid.loc[grid["valid"], "net_gap"].to_numpy()); assert len(grid) == 15
+    grid = pd.read_csv(TABLES / "table_penalty_grid.csv"); grid = np.sort(grid.loc[grid["valid"], "net_gap"].to_numpy()); assert len(grid) == 15
     g = lambda c: float(CHECKS[CHECKS["check"].eq(c) & CHECKS["comparison"].eq("Quarterly - Baseline") & CHECKS["model"].eq("Elastic Net")]["net_gap"].iloc[0])
     main, monthly, orig, refit = g("Annual refit (primary)"), g("Monthly refit"), g("ADTV >= 3bn, original model"), g("ADTV >= 3bn, refitted model")
     labels = pd.read_csv(TABLES.parents[1] / "diagnostics_rank_regression" / "results" / "03_regression_target_comparison.csv")

@@ -119,5 +119,5 @@ if __name__ == "__main__":
                 rows.append(dict(rule=kind, K=K, cut=cut, **s, flat_ret=flat["ret"], flat_mdd=flat["mdd"], flat_sharpe=flat["sharpe"],
                                  placebo_mdd=np.median([x["mdd"] for x in P]), placebo_ret=np.median([x["ret"] for x in P]),
                                  beat_mdd=np.mean([s["mdd"] > x["mdd"] for x in P]), beat_sharpe=np.mean([s["sharpe"] > x["sharpe"] for x in P])))
-    T = pd.DataFrame(rows); T.to_csv(OUT / "table_posthoc_release_overlay.csv", index=False)
+    T = pd.DataFrame(rows); T.to_csv(OUT / "table_release_overlay.csv", index=False)
     print(T.round(2).to_string(index=False))

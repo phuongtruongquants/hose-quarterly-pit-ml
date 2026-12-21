@@ -1995,8 +1995,8 @@ def run_robustness_suite(
         _fit_and_record(h_lbl, comb.copy(), comb.copy(), feat_a=DELIST_FEATURE_COLS_A, feat_b=DELIST_FEATURE_COLS_B, delist_mode=True)
 
     rob_df = pd.DataFrame(rob_rows)
-    rob_df.to_csv(TABLE_DIR / "table_stage2_robustness.csv", index=False)
-    print(f"[Module 5 - Robustness v2] Saved table_stage2_robustness.csv ({len(rob_df)} rows across all 3 models)")
+    rob_df.to_csv(TABLE_DIR / "table_robustness_matrix.csv", index=False)
+    print(f"[Module 5 - Robustness v2] Saved table_robustness_matrix.csv ({len(rob_df)} rows across all 3 models)")
     return rob_df
 
 

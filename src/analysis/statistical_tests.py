@@ -164,7 +164,7 @@ def main() -> None:
     print("Tiered cost of the main run, Quarterly Arm, points a year:", {k: round(v, 2) for k, v in tiered.items()})
 
     for frame, name in ((paired, "paired"), (universe, "universe"), (impact, "impact")):
-        frame.to_csv(TABLES / f"table_ethics_form_tests_{name}.csv", index=False)
+        frame.to_csv(TABLES / f"table_liquidity_tier_{name}.csv", index=False)
     pd.set_option("display.width", 260)
     pd.set_option("display.max_columns", 30)
     print(paired.round(4).to_string(index=False), universe.round(3).to_string(index=False), impact.round(3).to_string(index=False), sep="\n\n")

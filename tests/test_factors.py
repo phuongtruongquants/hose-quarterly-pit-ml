@@ -15,7 +15,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
-class TestStage2Prep(unittest.TestCase):
+class TestFactorPrep(unittest.TestCase):
     def test_01_vn_rf_monthly_coverage_and_bounds(self):
         rf = pd.read_parquet(ROOT / "data/clean/vn_rf_monthly.parquet")
         self.assertGreaterEqual(len(rf), 120)
@@ -65,7 +65,7 @@ class TestStage2Prep(unittest.TestCase):
                 expected_net = p["gross_ret"] - (2.0 * bps / 10000.0) * p["turnover_one_way"]
                 self.assertLess(np.max(np.abs(p[f"net_ret_{bps}bps"] - expected_net)), 1e-10)
 
-    def test_05_stage2_prep_artifacts_exist_and_nonempty(self):
+    def test_05_factor_prep_artifacts_exist_and_nonempty(self):
         required = [
             ROOT / "data/raw_auxiliary/Fiin_Data1.xlsx",
             ROOT / "data/clean/vn_rf_monthly.parquet",

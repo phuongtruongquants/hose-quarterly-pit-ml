@@ -154,7 +154,7 @@ def trading_budget(n_names: int = 25) -> pd.DataFrame:
 if __name__ == "__main__":
     engine = forms.load_engine()
     pd.set_option("display.width", 260, "display.max_columns", 30)
-    for frame, name in ((benchmark(engine, engine.proto.hac_mean_stats), "benchmark"), (mandates(engine, engine.proto.hac_mean_stats), "mandate_impact"),
+    for frame, name in ((benchmark(engine, engine.proto.hac_mean_stats), "universe_benchmark"), (mandates(engine, engine.proto.hac_mean_stats), "mandate_impact"),
                         (position_sessions(engine), "position_sessions"), (trading_budget(), "trading_budget")):
-        frame.to_csv(TABLES / f"table_posthoc_{name}.csv", index=False)
+        frame.to_csv(TABLES / f"table_{name}.csv", index=False)
         print(frame.round(3).to_string(index=False), "\n")

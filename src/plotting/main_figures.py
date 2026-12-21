@@ -102,7 +102,7 @@ def fig3_1():
 
 def fig4_1():
     """150 randomly drawn filings as dots, then the case where a profit became a loss."""
-    a = pd.read_csv(TABLES / "table_posthoc_random_audit_150.csv")
+    a = pd.read_csv(TABLES / "table_random_audit_150.csv")
     fig, (ax, bx) = canvas(3.5, 2, 1, height_ratios=[1.5, 1]); fig.subplots_adjust(hspace=0.5)
     for top, name in ((7.2, "Reviewed or audited"), (3, "Unaudited")):
         g = a[a["tag"].eq(name)]; k, m = int(g["revised"].sum()), len(g)
@@ -122,7 +122,7 @@ def fig4_1():
 
 def fig4_2():
     """Net return by arm, and the gain with its interval, on shared rows."""
-    d = pd.read_csv(TABLES / "table_posthoc_model_design_checks.csv")
+    d = pd.read_csv(TABLES / "table_model_design_checks.csv")
     d = d[d["check"].eq("Annual refit (primary)")].set_index("model")
     base = pd.read_csv(TABLES / "table_arm_a_v2_nonfin_full.csv")["net_ret_tiered_ann"].to_numpy() * 100
     qtr = pd.read_csv(TABLES / "table_arm_b_nonfin_full.csv")["net_ret_tiered_ann"].to_numpy() * 100
@@ -150,7 +150,7 @@ def fig4_3():
     """Wealth and drawdown for four holdings only."""
     q = pd.read_csv(TABLES / "arm_b_monthly_score_elasticnet.csv", parse_dates=["formation_date"])
     b = pd.read_csv(TABLES / "arm_a_v2_monthly_score_elasticnet.csv")
-    u = pd.read_csv(TABLES / "table_posthoc_universe_net_monthly.csv")
+    u = pd.read_csv(TABLES / "table_universe_net_monthly.csv")
     ends_m = (q.formation_date.dt.to_period("M") + 1).dt.to_timestamp("M")
     dates = [q.formation_date[0]] + list(ends_m)
     lines = [("VN-Index", q.vni_ret, PALE, 1.6), ("All shares", u.net_ret_tiered, GREY, 1.4), ("Annual accounts", b.net_ret_tiered, INK, 1.6), ("Quarterly accounts", q.net_ret_tiered, ACCENT, 2.2)]

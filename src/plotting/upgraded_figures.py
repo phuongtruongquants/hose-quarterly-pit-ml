@@ -322,7 +322,7 @@ def make_fig3_3_filing_lag() -> None:
 def make_fig4_8_yearly_heatmap() -> None:
     series_specs = [
         ("VN-Index (price)", None),
-        ("All eligible shares (net)", "outputs/tables/table_posthoc_universe_net_monthly.csv"),
+        ("All eligible shares (net)", "outputs/tables/table_universe_net_monthly.csv"),
         ("Baseline — Fixed Rule", "outputs/tables/arm_a_v2_monthly_score_nonml.csv"),
         ("Quarterly — Fixed Rule", "outputs/tables/arm_b_monthly_score_nonml.csv"),
         ("Baseline — Elastic Net", "outputs/tables/arm_a_v2_monthly_score_elasticnet.csv"),

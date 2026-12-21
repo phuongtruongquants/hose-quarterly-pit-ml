@@ -122,8 +122,8 @@ def main() -> None:
         rows += [summarise_fund(ranked, arm, fund, size) for fund, size in FUNDS_VND_BN.items()]
 
     for table, name in (
-        (pd.DataFrame(rows), "table_posthoc_capacity_gate.csv"),
-        (execution_days(), "table_posthoc_execution_days.csv"),
+        (pd.DataFrame(rows), "table_capacity_gate.csv"),
+        (execution_days(), "table_execution_days.csv"),
     ):
         table.to_csv(TABLE_DIR / name, index=False)
         print(f"\nSaved {len(table)} rows to {TABLE_DIR / name}")

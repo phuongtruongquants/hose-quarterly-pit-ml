@@ -7,7 +7,7 @@ ROWS = (("Fixed Rule", "Fixed Rule"), ("Elastic Net", "Elastic Net"), ("Boosted 
 
 
 def fig5_4():
-    t = pd.read_csv(TABLES / "table_posthoc_rebalancing.csv")
+    t = pd.read_csv(TABLES / "table_rebalancing_cadence.csv")
     t = t[t["arm"].eq("Q")].set_index(["fund_usd_m", "portfolio", "months_held"])["net"]
     fig, axes = canvas(2.7, 1, 2, sharey=True, gridspec_kw={"width_ratios": [67, 44]})  # both panels share one scale
     fig.subplots_adjust(left=0.005, right=0.995, top=0.86, bottom=0.05, wspace=0.04)

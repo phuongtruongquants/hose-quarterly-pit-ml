@@ -25,7 +25,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
-class TestStage2Full(unittest.TestCase):
+class TestQuarterlyWalkforward(unittest.TestCase):
     def test_01_raw_quarterly_and_delisted_immutable(self):
         q1 = pd.read_csv(ROOT / "data/raw_financials/03_fin_quarterly_part1.csv", low_memory=False)
         q2 = pd.read_csv(ROOT / "data/raw_financials/03_fin_quarterly_part2.csv", low_memory=False)
@@ -183,7 +183,7 @@ class TestStage2Full(unittest.TestCase):
 
     def test_11_weight_drift_turnover_identity(self):
         spec = importlib.util.spec_from_file_location(
-            "stage2_mod", ROOT / "src/models/quarterly_walkforward.py"
+            "qtr_mod", ROOT / "src/models/quarterly_walkforward.py"
         )
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)

@@ -169,7 +169,7 @@ def main() -> None:
     table = pd.DataFrame(rows)
     series = universe[["formation_date", "gross_ret", "net_ret_tiered", "turnover_one_way"]]
     for frame, name in ((table, "model_design_checks"), (grid, "penalty_grid"), (series, "universe_net_monthly")):
-        frame.to_csv(TABLE_DIR / f"table_posthoc_{name}.csv", index=False)
+        frame.to_csv(TABLE_DIR / f"table_{name}.csv", index=False)
     pd.set_option("display.width", 250)
     print(table.round(4).to_string(index=False), grid.round(4).to_string(index=False), sep="\n\n")
     print("\nUniverse gross, net, turnover:", (series[["gross_ret", "net_ret_tiered"]].mean() * 1200).round(2).tolist(), round(series["turnover_one_way"].mean() * 100, 2))

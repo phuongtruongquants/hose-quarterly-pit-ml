@@ -53,14 +53,14 @@ In cross-sectional panel regressions across all 13,074 firm-months (`results/tab
 
 Within the Quarterly Arm (`results/table_h4_model_complexity_paired.csv`), neither Elastic Net (mean Rank IC 0.041) nor Boosted Trees (0.027) matched the equal-weight Fixed Rule (0.050), and neither produced a statistically reliable net return gain over it (`q_FDR >= 0.18`). Elastic Net's nominal +2.89 pp/yr lead came from a single year (2021) and a heavier value/leverage tilt (`beta_HML = 0.40, t = 5.99` vs. `0.15, t = 3.30`); excluding 2021, it trailed the Fixed Rule by 2.16 pp/yr.
 
-Routine modelling choices moved Elastic Net's estimated quarterly spread from -4.86 to +6.34 pp/yr (`results/table_posthoc_model_design_checks.csv`): switching to a continuous-return target flipped the spread to -2.56 pp/yr, monthly refitting raised it to +4.70 pp/yr (`q_FDR = 0.26`), and restricting to liquid shares (ADTV >= VND 3B) swung from -4.86 pp/yr when refitted to +5.19 pp/yr when holding the full-universe model fixed.
+Routine modelling choices moved Elastic Net's estimated quarterly spread from -4.86 to +6.34 pp/yr (`results/table_model_design_checks.csv`): switching to a continuous-return target flipped the spread to -2.56 pp/yr, monthly refitting raised it to +4.70 pp/yr (`q_FDR = 0.26`), and restricting to liquid shares (ADTV >= VND 3B) swung from -4.86 pp/yr when refitted to +5.19 pp/yr when holding the full-universe model fixed.
 
 ![Model flexibility](figures/model_flexibility.png)
 ![Design sensitivity](figures/design_sensitivity.png)
 
 ### 4. Price impact, rebalancing cadence, and portfolio architecture
 
-Once square-root price impact is charged (`results/table_posthoc_mandate_impact.csv`), every monthly top-quintile strategy trailed simply holding its eligible tier by 11.50 to 26.57 pp/yr at USD 20M and USD 50M. Rebalancing the Fixed Rule annually instead of monthly recovered +11.54 pp/yr at USD 20M (5.38% to 16.93%) and +10.03 pp/yr at USD 50M (2.94% to 12.97%), though still slightly behind passive annual holding (18.83% and 15.16%).
+Once square-root price impact is charged (`results/table_mandate_impact.csv`), every monthly top-quintile strategy trailed simply holding its eligible tier by 11.50 to 26.57 pp/yr at USD 20M and USD 50M. Rebalancing the Fixed Rule annually instead of monthly recovered +11.54 pp/yr at USD 20M (5.38% to 16.93%) and +10.03 pp/yr at USD 50M (2.94% to 12.97%), though still slightly behind passive annual holding (18.83% and 15.16%).
 
 Two zero-retraining portfolio diagnostics (`src/analysis/portfolio_extensions.py`) proved more impactful than switching accounting frequencies: anchoring on audited annual scores with a filing-age Freshness Gate, and replacing equal weighting with quarterly Ledoit-Wolf shrinkage minimum-variance (5% cap). Combined, they cut Elastic Net drawdown from -42.83% to -34.15% and lifted its pre-impact Sharpe ratio from 0.84 to 1.05 (`VN-FF4` alpha +12.02%, t = 2.76). At USD 20M under price impact, however, unconstrained minimum-variance trailed equal-weighted quarterly rebalancing (+1.56% vs. +8.30%) by tilting into thinly traded defensive shares.
 

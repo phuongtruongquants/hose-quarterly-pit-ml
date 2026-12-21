@@ -66,7 +66,7 @@ def main() -> None:
     chk = fit["Q"][["formation_date", "ticker", "ret_next_1m"]].copy()
     chk["rebuilt"] = [rets.at[d, t] if t in rets.columns else np.nan for d, t in zip(chk["formation_date"], chk["ticker"])]
     print("Rebuilt monthly returns against the panel: correlation %.5f, median gap %.6f, missing %d of %d" % (chk["ret_next_1m"].corr(chk["rebuilt"]), (chk["ret_next_1m"] - chk["rebuilt"]).abs().median(), chk["rebuilt"].isna().sum(), len(chk)))
-    old = pd.read_csv(forms.TABLES / "table_posthoc_mandate_impact.csv").set_index(["fund_usd_m", "portfolio"])
+    old = pd.read_csv(forms.TABLES / "table_mandate_impact.csv").set_index(["fund_usd_m", "portfolio"])
     rows = []
     for usd_m, wt in ((20.0, "ew"), (50.0, "vw")):
         aum = usd_m * 1e6 * forms.VND_PER_USD
@@ -103,7 +103,7 @@ def main() -> None:
                                  "quarterly_minus_baseline": arms["mean"] * 1200 if arms else np.nan, "t_arms": arms["t_hac"] if arms else np.nan, "tie_coefficient": tie,
                                  "months_without_price": sum(x.attrs["gaps"] for x in sims) / k})
     out = pd.DataFrame(rows)
-    out.to_csv(forms.TABLES / "table_posthoc_rebalancing.csv", index=False)
+    out.to_csv(forms.TABLES / "table_rebalancing_cadence.csv", index=False)
     pd.set_option("display.width", 260, "display.max_columns", 30, "display.max_rows", 100)
     print(out.round(2).to_string(index=False))
 

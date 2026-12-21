@@ -16,7 +16,7 @@ SIGNALS = [  # (input, what the rule rewards)
 
 def fig4_6():
     """Learned weight measured in the rule's own direction: right of zero agrees, left contradicts."""
-    w = pd.read_csv(TABLES / "table_posthoc_rule_versus_model_weights.csv", index_col="feature")
+    w = pd.read_csv(TABLES / "table_rule_vs_model_weights.csv", index_col="feature")
     years = [c for c in w.columns if c.isdigit()]
     fig, ax = canvas(4.1)
     y = 14.6
@@ -40,9 +40,9 @@ def fig4_6():
 
 def fig4_7():
     """How many shares the two lists share, and what the unshared ones look like."""
-    h = pd.read_csv(TABLES / "table_posthoc_rule_versus_model_holdings.csv", index_col=0)
-    o = pd.read_csv(TABLES / "table_posthoc_rule_versus_model_overlap.csv", index_col=0)["value"]
-    names = pd.read_csv(TABLES / "table_posthoc_rule_versus_model_names.csv")
+    h = pd.read_csv(TABLES / "table_rule_vs_model_holdings.csv", index_col=0)
+    o = pd.read_csv(TABLES / "table_rule_vs_model_overlap.csv", index_col=0)["value"]
+    names = pd.read_csv(TABLES / "table_rule_vs_model_names.csv")
     both = o["n_both"]; only = o["n_selected"] - both
     fig, (top, ax) = canvas(3.7, 2, 1, gridspec_kw={"height_ratios": [1, 4.6], "hspace": 0.0})
     for x0, wd, col in ((0, only, RULE), (only + 0.25, both - 0.5, PALE), (only + both, only, ACCENT)):
@@ -66,12 +66,12 @@ def fig4_7():
     ax.axvline(0, color=INK, lw=0.8)
     ax.set(xlim=(-1.53, 0.86), ylim=(0.4, len(rows) + 0.75), yticks=[], xticks=[-0.5, 0, 0.5]); ax.set_xticklabels(["lower than most", "the typical share", "higher than most"])
     quiet(ax, grid="x"); ax.spines["bottom"].set_visible(False)
-    save(fig, "fig4_7_two_lists.png", "author's calculations, average month, post-hoc. Grey dot: shares only the rule chose; red: only the model.")
+    save(fig, "fig4_7_two_lists.png", "author's calculations, average month (2020–2025). Grey dot: shares only the rule chose; red: only the model.")
 
 
 def fig5_2():
     """Net return of each list by formation year (returns run February to January)."""
-    t = pd.read_csv(TABLES / "table_posthoc_rule_versus_model_by_year.csv", index_col="year")
+    t = pd.read_csv(TABLES / "table_rule_vs_model_by_year.csv", index_col="year")
     fig, ax = canvas(2.9)
     for i, (yr, r) in enumerate(t.iterrows()):
         for dx, v, col in ((-0.2, r["rule_net"], RULE), (0.2, r["en_net"], ACCENT)):

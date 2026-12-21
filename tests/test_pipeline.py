@@ -79,7 +79,7 @@ class TestStage1Pipeline(unittest.TestCase):
                 diff = np.max(np.abs(p[f"net_ret_{bps}bps"] - expected_net))
                 self.assertLess(diff, 1e-10, f"Net return identity mismatch for {col} @ {bps}bps")
 
-    def test_05_stage2_financial_contract_asm_q2_2019_fixture(self):
+    def test_05_financial_contract_asm_q2_2019_fixture(self):
         # Synthetic ASM Q2/2019 fixture reproducing Vietcap unit mix + 03/09/2019 restated overwrite
         fin_raw = pd.DataFrame(
             [

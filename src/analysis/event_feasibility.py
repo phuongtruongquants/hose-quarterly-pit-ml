@@ -7,7 +7,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 CLEAN_DIR = ROOT / "data" / "clean"
-OUT_CSV = ROOT / "outputs" / "tables" / "table_posthoc_t2_feasibility.csv"
+OUT_CSV = ROOT / "outputs" / "tables" / "table_t2_event_feasibility.csv"
 
 
 def tier_oneway_bps(adtv: float) -> float:

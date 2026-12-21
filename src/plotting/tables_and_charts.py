@@ -173,7 +173,7 @@ def compile_thesis_tables() -> None:
     pd.read_csv(TABLE_DIR / "table_h4_model_complexity_paired.csv").to_csv(
         TABLE_DIR / "thesis_table_4_5a_h4_model_complexity.csv", index=False
     )
-    pd.read_csv(TABLE_DIR / "table_stage2_robustness.csv").to_csv(
+    pd.read_csv(TABLE_DIR / "table_robustness_matrix.csv").to_csv(
         TABLE_DIR / "thesis_table_4_5_h4_complexity_tc_robustness.csv", index=False
     )
 
@@ -469,7 +469,7 @@ def plot_fig4_0_forensic_pdf_audit() -> None:
 # ---------------------------------------------------------------------------
 def plot_fig4_1_waterfall() -> None:
     paired = pd.read_csv(TABLE_DIR / "table_arm_b_vs_arm_a_paired.csv")
-    rob = pd.read_csv(TABLE_DIR / "table_stage2_robustness.csv")
+    rob = pd.read_csv(TABLE_DIR / "table_robustness_matrix.csv")
     arma = pd.read_csv(TABLE_DIR / "table_arm_a_v2_nonfin_full.csv").set_index("method")
     armb = pd.read_csv(TABLE_DIR / "table_arm_b_nonfin_full.csv").set_index("method")
     h4 = pd.read_csv(TABLE_DIR / "thesis_table_4_5a_h4_model_complexity.csv")
@@ -549,7 +549,7 @@ def plot_fig4_1_waterfall() -> None:
     ax1.bar(x + w / 2, b_vals, width=w, color=b_clrs, label="Quarterly Arm (+PIT Quarterly)")
 
     # Portfolio bars are net of costs, so the universe line must be net as well.
-    ew_ann = float(pd.read_csv(TABLE_DIR / "table_posthoc_universe_net_monthly.csv")["net_ret_tiered"].mean()) * 1200
+    ew_ann = float(pd.read_csv(TABLE_DIR / "table_universe_net_monthly.csv")["net_ret_tiered"].mean()) * 1200
     for i, (va, vb, bc) in enumerate(zip(a_vals, b_vals, b_clrs)):
         if abs(va - ew_ann) < 1.5 and va < ew_ann:
             ax1.text(x[i] - w / 2, va - 0.7, f"{va:.1f}%", ha="center", va="top", fontsize=8.1, color=SLATE_DARK, fontweight="bold")
@@ -631,7 +631,7 @@ def plot_fig4_2_cumulative_wealth_and_drawdown() -> None:
         ax.axvspan(pd.Timestamp("2022-01-01"), pd.Timestamp("2023-12-31"), color=TERRACOTTA, alpha=0.06)
 
     w_vni = _w(pa_en["vni_ret"])
-    ew_net = pd.read_csv(TABLE_DIR / "table_posthoc_universe_net_monthly.csv", parse_dates=["formation_date"])
+    ew_net = pd.read_csv(TABLE_DIR / "table_universe_net_monthly.csv", parse_dates=["formation_date"])
     if not ew_net["formation_date"].equals(dates):
         raise ValueError("Net universe months do not match the portfolio months.")
     ew_net = ew_net["net_ret_tiered"]
@@ -725,8 +725,8 @@ def plot_fig4_2_cumulative_wealth_and_drawdown() -> None:
     ax_q.axhline(ew_bm, color=SLATE_DARK, linestyle="--", linewidth=1.1, label=f"All eligible shares, gross ({ew_bm:.1f}%)")
 
     avoid_ann = float(r_b["loser_avoidance_ew_minus_q1_ann"]) * 100
-    posthoc = pd.read_csv(TABLE_DIR / "table_posthoc_model_design_checks.csv")
-    q1_t = float(posthoc[(posthoc["check"] == "Bottom-fifth shortfall (gross)") & (posthoc["model"] == "Elastic Net")]["t"].iloc[0])
+    design_checks = pd.read_csv(TABLE_DIR / "table_model_design_checks.csv")
+    q1_t = float(design_checks[(design_checks["check"] == "Bottom-fifth shortfall (gross)") & (design_checks["model"] == "Elastic Net")]["t"].iloc[0])
     ax_q.annotate(
         f"Lowest fifth trails the average share by\n"
         f"{float(r_a['loser_avoidance_ew_minus_q1_ann']) * 100:.1f} points (Baseline) and {avoid_ann:.1f} (Quarterly);\n"

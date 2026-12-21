@@ -85,7 +85,7 @@ for k in ["rule_only", "en_only"]:
     print(k, h[h.bucket == k].ticker.value_counts().head(15).to_dict())
 
 OUT.mkdir(parents=True, exist_ok=True)
-c.to_csv(OUT / "table_posthoc_rule_versus_model_holdings.csv"); p.to_csv(OUT / "table_posthoc_rule_versus_model_weights.csv")
+c.to_csv(OUT / "table_rule_vs_model_holdings.csv"); p.to_csv(OUT / "table_rule_vs_model_weights.csv")
 
 # ---- second part: is the gap one year, are the lists converging, are the falls different ----
 fr = pd.read_csv(ROOT / "outputs/tables/arm_b_monthly_score_nonml.csv", parse_dates=["formation_date"]).set_index("formation_date")
@@ -147,6 +147,6 @@ print("both, by year (mean x 12):", (m.both.groupby(m.index.year).mean() * 1200)
 w = (1 + m.both).cumprod(); print("both: worst fall gross %.1f%%; rule gross %.1f%%; model gross %.1f%%" % tuple(100 * ((1 + m[k]).cumprod() / (1 + m[k]).cumprod().cummax() - 1).min() for k in ["both", "rule_gross", "en_gross"]))
 
 y["overlap"] = m.overlap.groupby(m.index.year).mean().round(3); y["both_gross"] = (m.both.groupby(m.index.year).apply(ann) * 100).round(3)
-y.rename_axis("year").to_csv(OUT / "table_posthoc_rule_versus_model_by_year.csv")
-pd.DataFrame({k: pd.Series(h[h.bucket == k].ticker.value_counts().head(6).index) for k in ["rule_only", "en_only"]}).to_csv(OUT / "table_posthoc_rule_versus_model_names.csv", index=False)
-pd.Series({"n_selected": m.n_sel.mean(), "n_both": (h.bucket == "both").groupby(h.formation_date).sum().mean(), "overlap": m.overlap.mean()}).to_csv(OUT / "table_posthoc_rule_versus_model_overlap.csv", header=["value"])
+y.rename_axis("year").to_csv(OUT / "table_rule_vs_model_by_year.csv")
+pd.DataFrame({k: pd.Series(h[h.bucket == k].ticker.value_counts().head(6).index) for k in ["rule_only", "en_only"]}).to_csv(OUT / "table_rule_vs_model_names.csv", index=False)
+pd.Series({"n_selected": m.n_sel.mean(), "n_both": (h.bucket == "both").groupby(h.formation_date).sum().mean(), "overlap": m.overlap.mean()}).to_csv(OUT / "table_rule_vs_model_overlap.csv", header=["value"])

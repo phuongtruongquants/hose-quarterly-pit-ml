@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
-class TestStage2ArmA(unittest.TestCase):
+class TestAnnualBaseline(unittest.TestCase):
     def test_01_raw_annual_csv_immutable_and_complete(self):
         raw = pd.read_csv(ROOT / "data/raw_financials/02_fin_annual_fiinx.csv")
         self.assertEqual(len(raw), 3779)
