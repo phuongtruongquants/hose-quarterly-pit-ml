@@ -121,7 +121,7 @@ Recent Vietnamese ML studies report high Sharpe ratios on Top-100 liquid HOSE st
 |---|---:|---:|---:|---:|---:|---:|
 | **Fixed Rule** | `33.30% (SR 0.89)` | `26.77%` | `24.21%` | `17.17%` | `9.71%` | `+6.28 (1.86)` |
 | **Elastic Net** | `30.11% (SR 0.93)` | `27.54%` | `28.00%` | `19.37%` | `10.23%` | `+6.08 (1.77)` |
-| **Boosted Trees** | `32.45% (SR 0.91)` | `24.65%` | `22.71%` | `11.16%` | `0.07%` | `-3.93 (-1.18)` |
+| **Boosted Trees** | `31.40% (SR 0.91)` | `25.28%` | `22.02%` | `11.35%` | `0.07%` | `-3.93 (-1.24)` |
 | *Top-100 EW Benchmark* | *`24.07%`* | *`20.87%`* | — | — | *`18.16%`* | — |
 
 Once extended through `2024–2025`, subjected to conservative PIT dating and tiered spreads, and charged `USD 20M` square-root impact, **every monthly model falls well below simply holding the Top-100 equal-weight benchmark (`18.16%/yr`)**, and none achieves a confirmed paired spread over the matched annual-only baseline (`all |t| < 2`).
