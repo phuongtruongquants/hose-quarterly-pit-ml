@@ -152,7 +152,18 @@ Pre-registered follow-up study (`LOCK.txt` SHA-256 hashed prior to testing) reco
 
 ---
 
-## 7. Repository Structure & Reproducibility
+## 7. Post-Dissertation Research Extensions (`experiments/`)
+
+Beyond the submitted MBA study, the [`experiments/`](experiments/README.md) directory houses two standalone zero-lookahead extensions targeting peer-reviewed publication and doctoral work:
+
+1. **Small-N Tabular ML Benchmark ([`exp1_small_n_mlp_vs_monotonic_gbdt.py`](experiments/exp1_small_n_mlp_vs_monotonic_gbdt.py)):** Benchmarks a `Gu, Kelly & Xiu (2020)` NN2-style **MLP-2 (`32 → 16` ReLU, 5-seed)** and an economically constrained **Monotonic HistGBDT (10-seed)** against the dissertation's models on the exact `72`-month HOSE PIT panel. Economic monotonicity lifts tree `Rank IC` from `0.027 → 0.038` and Quarterly net return by `+3.34 pp/yr` (`17.47% → 20.81%`, `VN-FF4 α = +7.74%`, `t = 2.01`), while `MLP-2` achieves `Sharpe 0.94` (`VN-FF4 α = +11.43%`, `t = 2.85`)—yet **no ML model beats the Fixed Rule on `Rank IC` (`0.050`)** or achieves significance on paired Quarterly − Baseline net returns (`all p ≥ 0.067`).
+2. **Liquidity- & Impact-Aware Portfolio Optimisation ([`exp2_impact_aware_portfolio_opt.py`](experiments/exp2_impact_aware_portfolio_opt.py)):** Directly solves the `USD 20M–50M` unconstrained Min-Var liquidity trap by embedding dynamic `5`-day `10%`-ADTV caps and a smooth convex square-root impact + turnover penalty (`Jensen et al., 2026` style) inside the quarterly Ledoit–Wolf optimiser. Impact drag drops **65%–75%**, rescuing Elastic Net post-impact returns from `+1.56% → +15.51%/yr` at `USD 20M` (`+13.95 pp/yr`, `t = 3.41`) and from `-10.90% → +11.40%/yr` at `USD 50M` (`+22.29 pp/yr`, `t = 5.24`; Fixed Rule `+13.97%/yr`, `t = 5.45`).
+
+![Impact-Aware Portfolio Optimisation Frontier](experiments/figures/exp2_impact_aware_frontier.png)
+
+---
+
+## 8. Repository Structure & Reproducibility
 
 | Path | Description |
 |---|---|
@@ -166,6 +177,7 @@ Pre-registered follow-up study (`LOCK.txt` SHA-256 hashed prior to testing) reco
 | `results/` & `results/monthly_series/` | `41` aggregate result CSVs + `12` monthly 72-month OOS portfolio series & fold audits (zero firm-level data) |
 | `figures/` | `21` final B&W + Red thesis figures |
 | `plans/261218-audit-reliability/` | Pre-registered follow-up study on year-end audit adjustments |
+| `experiments/` | Post-dissertation PhD/journal benchmarks: Small-N MLP vs Monotonic HistGBDT & Impact-Aware Portfolio Optimisation (code, aggregate CSVs, figures & README) |
 
 ### Environment Setup
 
