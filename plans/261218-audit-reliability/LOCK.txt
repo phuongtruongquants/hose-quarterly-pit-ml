@@ -1,4 +1,0 @@
-DRAFT v0.1 (not locked) 2026-12-18T06:46:23Z UTC
-0d156df028ee7ce53baae54c09572f7198ed41a3de7bd3e49b92672b20468af7  00_preregistration_draft.md
-ANALYSIS PLAN 2026-12-18T06:53:17Z UTC
-01c2651f33735a86701934d7b8106a03f8cc2c2b3267da13bb3c33c97692cd5d  04_analysis_plan_audit_adjustment.md
