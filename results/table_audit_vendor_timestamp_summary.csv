@@ -1,0 +1,9 @@
+﻿panel,group,n,median_gap_days,min_gap_days,max_gap_days,n_within_3d,pct_within_3d,n_gt_20d,pct_gt_20d,n_lt_neg7d
+by_quarter,Q1,1,-4.0,-4,-4,0,0.0,0,0.0,0
+by_quarter,Q2,20,26.0,-3,300,3,15.0,13,65.0,0
+by_quarter,Q3,11,0.0,-28,2,10,90.9,0,0.0,1
+by_quarter,Q4,16,0.5,-79,86,6,37.5,4,25.0,4
+by_quarter,ALL,48,2.0,-79,300,19,39.6,17,35.4,5
+by_cap_tercile,Large,16,1.5,-21,300,7,43.8,7,43.8,1
+by_cap_tercile,Mid,16,15.0,-79,69,3,18.8,6,37.5,3
+by_cap_tercile,Small,16,1.5,-9,86,9,56.2,4,25.0,1

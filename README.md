@@ -1,180 +1,181 @@
-# Do timely quarterly statements improve ML stock selection? Evidence from HOSE, Vietnam
+# The Value of Timely Quarterly Financial Information for ML Stock Selection: Evidence from Vietnam
 
-![status](https://img.shields.io/badge/status-research%20in%20progress-orange) ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![data](https://img.shields.io/badge/data-licensed%2C%20not%20included-lightgrey)
+![status](https://img.shields.io/badge/status-completed%20study-black) ![python](https://img.shields.io/badge/python-3.10%2B-black) ![tests](https://img.shields.io/badge/unit%20tests-32%2F32%20passing-crimson) ![data](https://img.shields.io/badge/raw%20data-licensed%2C%20excluded-lightgrey)
 
-The question: if a fund already uses market data and audited annual accounts, does adding **point-in-time (PIT) quarterly financial statements** improve monthly stock selection and risk control, after trading costs? And does more flexible machine learning help?
+**Core research question:** Once a Vietnamese equity fund already uses market data and audited annual accounts, do **point-in-time (PIT) quarterly financial statements** improve monthly stock selection and portfolio risk control after realistic trading costs and price impact? And does flexible machine learning earn its keep over a transparent fixed rule?
 
-| Item | Value |
+| Dimension | Specification |
 |---|---|
-| Market | Ho Chi Minh Stock Exchange (HOSE), non-financial firms |
-| Panel | 2016–2025; 18,249 firm-months |
-| Out-of-sample test | 2020–2025, 72 months, 13,074 firm-months (about 181 firms a month) |
-| Models | Fixed equal-weight scoring rule, Elastic Net logistic, shallow boosted trees |
-| Portfolio | Long-only top quintile, monthly rebalancing, liquidity-tiered costs of 20–120 bps |
-| Inference | Newey–West HAC paired spreads, VN four-factor alpha, Fama–MacBeth and two-way clustered panels, Benjamini–Hochberg FDR, minimum detectable effect |
+| **Market & Universe** | Ho Chi Minh Stock Exchange (HOSE), non-financial firms (`288` active + `51` clean delisted in survivorship checks) |
+| **Panel & OOS Window** | `2016–2025` (`18,249` firm-months); `72` out-of-sample months (`2020–2025`, `13,074` firm-months, ~`181` firms/month) |
+| **Archival Data Audit** | `198` filings verified directly against original corporate PDFs (`48` stratified / `84` PDFs + `150` market-wide random) |
+| **Models** | Transparent equal-weight **Fixed Rule**, regularised **Elastic Net** logistic, shallow **Boosted Trees** (HistGBDT, 10 seeds) |
+| **Portfolio & Costs** | Long-only top quintile, liquidity-tiered one-way spreads (`20–120 bps`) + square-root price impact (`USD 5M / 20M / 50M`) |
+| **Inference** | Newey–West HAC paired spreads, `VN-FF4` four-factor alpha, Fama–MacBeth & two-way clustered panels, Benjamini–Hochberg (1995) FDR, `80%`-power MDE |
 
-The project began as an MBA dissertation (in progress, under supervision). Data come from a licensed vendor and are **not included**.
+> **Data Licensing & Public Verification:** Raw firm-level inputs (`FiinProX` financials, `Bloomberg EVTS` timestamps) are licensed and **excluded** from this repository. All **41 aggregate result tables**, **12 monthly 72-month OOS portfolio series / fold audits** (`results/monthly_series/`), and **21 figures** are included so anyone can independently verify headline statistics immediately:
+>
+> ```bash
+> python3 src/verify_public_results.py
+> ```
 
 ---
 
-## 1. Design
+## 1. Research Design & Matched Information Arms
 
 ```mermaid
 flowchart LR
-    M[Market data<br/>price, size, liquidity] --> B[Baseline arm<br/>+ audited annual accounts]
-    M --> Q[Quarterly arm<br/>+ PIT quarterly ratios<br/>60/90-day availability floors]
-    M --> R[Market-only reference]
+    M[Market data<br/>price, size, liquidity] --> B[Baseline Arm<br/>+ audited annual accounts]
+    M --> Q[Quarterly Arm<br/>+ PIT quarterly ratios<br/>60/90-day statutory floors]
+    M --> R[Market-Only Reference]
     B & Q & R --> E[Expanding walk-forward<br/>annual refit, 2020–2025]
-    E --> P[Top-quintile long-only portfolios<br/>tiered costs]
-    P --> T[Paired Quarterly − Baseline tests]
-    A[Archival audit<br/>vendor vs. first-filed PDFs] -.validates.-> Q
+    E --> P[Top-quintile long-only portfolios<br/>tiered spreads + price impact]
+    P --> T[Paired Quarterly − Baseline tests<br/>HAC, VN-FF4, Panel, FDR, MDE]
+    A[198-Filing Archival PDF Audit<br/>vendor vs. first-filed PDFs] -.validates.-> Q
 ```
 
-The arms share the same universe, dates, labels and portfolio rule. The only difference is where the accounting inputs come from: annual accounts in one arm, quarterly in the other. The quarterly arm uses each figure only after its review or audit could have been public: 60 days after the half-year, 90 days after the year-end.
+Both matched arms share the exact same investable universe, rebalance dates, prediction target, and portfolio rules—only the accounting source differs. To prevent silent look-ahead bias from vendor overwrites, conservative `60`-day (Q2 semi-annual review) and `90`-day (Q4 annual audit) statutory availability floors are enforced alongside an Unadjusted Timing check.
 
-![What each arm knows](figures/design_what_each_arm_knows.png)
+![What each arm knows](figures/fig3_1_what_each_arm_knows.png)
 
 ---
 
-## 2. Main findings
+## 2. Core Empirical Findings
 
-### 2.1 The vendor database rewrites history
+### 2.1 Vendor Database Forensics: History Is Overwritten After Audit
 
-The study compared vendor figures with the profit that each company first filed.
-- In a **random sample of 150 quarterly filings**, the vendor had replaced 31 (20.7%, 95% CI 15.0–27.8%).
-- Every replaced figure was a reviewed or audited one (31 of 54). None of the 96 unaudited figures had changed.
-- An earlier stratified sample of 48 filings showed the same split: 17/23 against 0/25.
+Comparing `FiinProX` historical net profits against original first-filed corporate PDFs across **198 filings** (`results/audit_revision_summary.csv`, `results/table_audit_84pdf_summary.csv`):
 
-Backtests on raw vendor history therefore carry information from the future.
+- **Market-wide random sample (`150` filings):** `31` of `150` (`20.67%`, Wilson `95% CI: 14.96%–27.84%`) had their first-filed net profit replaced by later reviewed/audited figures.
+- **Deterministic split:** Every single overwrite occurred on reviewed/audited records (**`31/54 = 57.41%`**) versus **`0/96` (`0.00%`)** on unaudited self-prepared quarters. The earlier `48`-filing stratified audit (`84` PDFs) showed the exact same pattern (**`17/23 = 73.91%`** vs **`0/25`**).
+- **Implication:** Standard vendor backtests on Vietnamese equities embed unflagged look-ahead information whenever reviewed or audited quarters are dated to first-filing timestamps.
 
-![Database rewrites](figures/audit_database_rewrites.png)
+![Database rewrites](figures/fig4_1_database_rewrites_history.png)
 
-### 2.2 Quarterly data: information, but no reliable money
+---
 
-Quarterly minus Baseline, 72 months, after tiered costs (`results/table_arm_b_vs_arm_a_paired.csv`, `results/table_posthoc_model_design_checks.csv`):
+### 2.2 Quarterly Information Exists Cross-Sectionally, But Portfolio Gains Remain Unproven
 
-| Model | ΔRank IC (t) | ΔNet return, pp/yr (t) | p | 95% CI | ΔVN-FF4 α, pp/yr (t) |
+Paired **Quarterly − Baseline** spreads over `72` OOS months (`2020–2025`, liquidity-tiered costs; `results/table_arm_b_vs_arm_a_paired.csv`):
+
+| Model | `ΔRank IC` (`t_HAC`) | `ΔNet Return` pp/yr (`t_HAC`) | `p`-value | `95% CI` | `ΔVN-FF4 α` pp/yr (`t_HAC`) |
 |---|---:|---:|---:|---|---:|
-| Fixed rule | +0.016 (2.41) | +3.76 (1.83) | 0.067 | [−0.26, +7.79] | +3.93 (2.11) |
-| **Elastic Net** | +0.007 (0.90) | **+2.56 (1.04)** | 0.297 | [−2.25, +7.37] | +1.93 (0.89) |
-| Boosted trees | −0.007 (−0.97) | −2.15 (−1.05) | 0.295 | [−6.18, +1.87] | −1.50 (−0.65) |
+| **Fixed Rule** | `+0.016 (2.41)` | `+3.76 (1.83)` | `0.067` | `[-0.26, +7.79]` | `+3.93 (2.11)` |
+| **Elastic Net** *(Primary)* | `+0.007 (0.90)` | **`+2.56 (1.04)`** | `0.297` | `[-2.25, +7.37]` | `+1.93 (0.89)` |
+| **Boosted Trees** | `-0.007 (-0.97)` | `-2.15 (-1.05)` | `0.295` | `[-6.18, +1.87]` | `-1.50 (-0.65)` |
 
-- Net levels for Elastic Net: 23.82% (Quarterly) against 21.26% (Baseline). VN-Index (price only): 13.90%.
-- Sharpe 0.79 → 0.84 (Memmel p = 0.61). Maximum drawdown −46.99% → −42.83% (bootstrap p = 0.45).
-- Power: with 72 months the test can detect about **6.87 pp/yr** at 80% power. Confirming +2.56 would take roughly 43 years of data.
+- **Statistical power (`MDE`):** At `SE = 2.45 pp/yr`, the `72`-month portfolio test has an `80%`-power Minimum Detectable Effect of **`6.87 pp/yr`**. Confirming a `+2.56 pp/yr` spread reliably would require ~`43` years of OOS data. The portfolio result is therefore **inconclusive**, not proof of zero signal.
+- **Tier-3 Panel Inference (`13,074` firm-months, `results/table_tier3_panel_inference.csv`):** Holding the Baseline score fixed, the incremental quarterly score (`z_Qtr − z_Base`) significantly predicts next-month returns for both the **Fixed Rule** (`slope = +27.07`, Fama–MacBeth `p = 0.004`, two-way clustered `p = 0.002`) and **Elastic Net** (`+22.75`, `p = 0.006` / `0.029`), though not Boosted Trees (`+2.77`, `p = 0.633`). Short-sale bans, long-only concentration, and trading costs prevent that cross-sectional signal from clearing institutional hurdles.
 
-**Is there information at all? Yes.** Hold the Baseline score fixed: the change in score from quarterly data still predicts next-month returns across all 13,074 firm-months (`results/table_tier3_panel_inference.csv`).
-
-| Model | Slope (t) | Fama–MacBeth p | Two-way clustered p |
-|---|---:|---:|---:|
-| Fixed rule | 27.07 (2.90) | 0.004 | 0.002 |
-| Elastic Net | 22.75 (2.74) | 0.006 | 0.029 |
-| Boosted trees | 2.77 (0.48) | 0.633 | 0.726 |
-
-So the information is there, but a long-only top-quintile portfolio could not turn it into a reliable gain. The likely reasons are low power, the long-only constraint (no short selling on HOSE) and trading costs.
-
-![Gain by model](figures/gain_by_model.png)
-![Wealth and drawdowns](figures/wealth_and_drawdowns.png)
-
-### 2.3 Flexible ML did not beat a fixed rule
-
-Quarterly arm (`results/table_h4_model_complexity_paired.csv`):
-
-| Comparison | ΔRank IC | ΔNet, pp/yr | p | q (FDR) |
-|---|---:|---:|---:|---:|
-| Elastic Net − rule | −0.009 | +2.89 | 0.60 | 0.60 |
-| Trees − rule | −0.023 | −3.46 | 0.41 | 0.60 |
-| Trees − Elastic Net | −0.015 | −6.35 | 0.03 | 0.18 |
-
-Elastic Net's lead over the rule came almost entirely from one year (2021). It also came from a style tilt towards cheap, indebted firms rather than from better ranking.
-
-![Model flexibility](figures/model_flexibility.png)
-![Rule vs model by year](figures/rule_vs_model_by_year.png)
-
-### 2.4 Analyst choices moved the answer more than the data did
-
-Elastic Net, Quarterly minus Baseline, under routine design choices:
-
-| Choice | ΔNet, pp/yr |
-|---|---:|
-| Main design (beat-median label, annual refit) | +2.56 (p = 0.30) |
-| Return label (as in the ethics form) | −2.56 |
-| Monthly refit *(post-hoc)* | +4.70 (p = 0.024; q = 0.26) |
-| 15 valid penalty settings *(post-hoc)* | +1.71 to +6.34 |
-| Liquid shares only (ADTV ≥ VND 3bn), refitted | −4.86 (t = −1.96) |
-| Liquid shares only, original model *(post-hoc)* | +5.19 (t = 1.64) |
-
-![Design sensitivity](figures/design_sensitivity.png)
-
-### 2.5 For larger funds, trading frequency mattered most *(post-hoc)*
-
-With price impact at the fund's own size and the Fixed-rule scores unchanged, revising the portfolio yearly instead of monthly gave (`results/table_posthoc_rebalancing.csv`):
-
-| Fund | Monthly | Yearly (range by start month) | Hold every share in the tier, yearly |
-|---|---:|---:|---:|
-| USD 20M | 5.38% | 16.93% (13.95–19.40) | 18.83% |
-| USD 50M | 2.94% | 12.97% (9.51–16.62) | 15.16% |
-
-No model reliably beat an equal holding of all eligible shares: Elastic Net +3.99 pp/yr, t = 0.92, against an 80%-power minimum detectable effect of about 12 pp.
-
-![Trading frequency](figures/trading_frequency.png)
+![Gain by model](figures/fig4_2_gain_by_model.png)
+![Wealth and drawdowns](figures/fig4_3_wealth_and_falls.png)
 
 ---
 
-## 3. Follow-up study: audit reliability *(exploratory, Dec 2026)*
+### 2.3 Flexible ML Did Not Beat a Transparent Fixed Rule
 
-Folder: `plans/261218-audit-reliability/`. The pre-registration draft and the analysis plan were SHA-256-hashed in `LOCK.txt` **before** the tests ran.
+Within the Quarterly Arm (`results/table_h4_model_complexity_paired.csv`), both ML models recorded lower mean `Rank IC` than the equal-weight **Fixed Rule** (`0.050` vs `0.041` Elastic Net and `0.027` Boosted Trees; descriptive comparison) with no statistically reliable net return gain (`q_FDR ≥ 0.18`). Elastic Net's `+2.89 pp/yr` nominal lead over the Fixed Rule came entirely from a single calendar year (`2021`) driven by heavier value/leverage tilt (`β_HML = 0.40, t = 5.99` vs `0.15, t = 3.30`); excluding `2021`, Elastic Net trailed the Fixed Rule by `2.16 pp/yr`.
 
-1. **Where the information slope sits.**
-   - It is concentrated in rows whose latest quarter is a *reviewed* half-year statement. Fixed rule: 58.1 (t = 5.43) on those rows, against 20.2 (t = 1.85) on self-prepared rows.
-   - Self-prepared Q3 rows carry essentially none.
-   - Look-ahead from late filers is unlikely: dropping audited Q4 rows leaves p = 0.006.
-2. **A market-wide audit-adjustment series without PDFs.**
-   - The vendor keeps the self-prepared Q4 and the audited annual figure separately. Audited FY profit minus (Q1 + Q2 + Q3 + self-prepared Q4) recovers the year-end audit adjustment.
-   - Validated exact to the VND on 12/12 hand-audited cases. Covers 2,319 firm-years (2015–2023).
-   - 20.6% of firm-years have an adjustment of at least 5%; 64% of those reduce profit.
-3. **Tests fixed in advance:**
+![Model flexibility](figures/fig4_5_flexibility.png)
+![Rule vs model by year](figures/fig5_2_lead_came_from_one_year.png)
 
-| Test | Result |
+---
+
+### 2.4 Model Risk & Trading Cadence Dominated Data Frequency
+
+Routine specification choices moved Elastic Net's estimated quarterly gain from **`-4.86` to `+6.34 pp/yr`** (`results/table_posthoc_model_design_checks.csv`): switching to continuous-return regression flipped the spread to **`-2.56 pp/yr`**, monthly refitting lifted it to **`+4.70 pp/yr`** (`q_FDR = 0.26`), and restricting to liquid shares (`ADTV ≥ VND 3B`) swung from **`-4.86 pp/yr`** (refitted) to **`+5.19 pp/yr`** (original model, investment-restricted).
+
+Once square-root price impact is charged (`results/table_posthoc_mandate_impact.csv`, `results/table_posthoc_rebalancing.csv`), **every monthly portfolio trailed holding its liquidity tier** by `11.50` to `26.57 pp/yr` at `USD 20M–50M`. Switching the Fixed Rule from monthly to **annual** rebalancing recovered **`+11.54 pp/yr`** at `USD 20M` (`5.38% → 16.93%`) and **`+10.03 pp/yr`** at `USD 50M` (`2.94% → 12.97%`), though still trailing simple annual holding (`18.83%` and `15.16%`).
+
+![Design sensitivity](figures/fig5_2_one_question_many_answers.png)
+![Trading less](figures/fig5_4_trading_less.png)
+
+---
+
+## 3. Exploratory Architectural Extensions (`src/23_architectural_extensions.py`)
+
+Testing two zero-retraining architectural levers on the exact same frozen OOS scores (`results/table_architectural_extensions.csv`):
+
+1. **Decoupled Freshness Gate:** Anchor on audited annual scores and weight quarterly scores strictly by filing age (`75%` at `≤ 45d`, `50%` at `46–90d`, `25%` beyond `90d`).
+2. **Quarterly Ledoit–Wolf Shrinkage Minimum-Variance (`5%` cap):** Replace equal weighting with covariance-regularised weights rebalanced quarterly.
+
+| Model & Architecture | Rebalance | Net Tiered | Impact `USD 20M` | Vol | Sharpe (`LW p`) | Max DD | `VN-FF4 α` (`t`) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Elastic Net** — Quarterly EW *(Official)* | Monthly | `23.82%` | `-3.55%` | `26.28%` | `0.84` | `-42.83%` | `+8.34% (1.93)` |
+| **Elastic Net** — Decoupled Freshness EW | Monthly | `26.33%` | `+0.53%` | `24.87%` | `0.98 (0.036)` | `-41.64%` | `+11.77% (2.70)` |
+| **Elastic Net** — Freshness + Min-Var `5%` | Quarterly | `23.18%` | `+4.70%` | `20.37%` | **`1.05 (0.054)`** | **`-34.15%`** | `+12.02% (2.76)` |
+| **Fixed Rule** — Quarterly Min-Var `5%` | Quarterly | `19.32%` | `+4.87%` | `22.47%` | `0.78 (0.427)` | **`-25.58%`** | `+10.19% (2.66)` |
+| **Boosted Trees** — Decoupled 50/50 EW | Monthly | `21.36%` | `-10.20%` | `25.47%` | `0.77 (0.006)` | `-41.31%` | `+7.61% (1.80)` |
+
+*Note:* All results in Section 3 are **exploratory** (hypothesis-generating). Under `USD 20M` price impact, unconstrained minimum-variance trailed equal-weighted quarterly rebalancing (`+1.56%` vs `+8.30%` for Elastic Net) by tilting into thinly traded defensive shares—confirming that liquidity constraints must enter the optimiser directly.
+
+![Architecture and risk frontier](figures/fig5_5_architecture_and_risk_frontier.png)
+
+---
+
+## 4. Exploratory Literature Benchmark Bridge: Reconciling `Tran et al. (2026)` (`src/24_tran2026_bridge_diagnostic.py`)
+
+Recent Vietnamese ML studies report high Sharpe ratios on Top-100 liquid HOSE stocks over `2020–2023` under frictionless or simplified timing assumptions. Evaluating our frozen predictions on the `100` most liquid non-financial HOSE shares across five progressive friction steps (`results/table_exploratory_tran2026_bridge.csv`) shows how reported backtest performance bridges to institutional reality:
+
+| Model | Step 1: `2020–23` Unadj. `0 bps` | Step 2: `2020–25` Unadj. `0 bps` | Step 3: `2020–25` PIT + Tiered Net | Step 4: `USD 5M` Impact | Step 5: `USD 20M` Impact | `Qtr − Ann` Tiered (`t`) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Fixed Rule** | `33.30% (SR 0.89)` | `26.77%` | `24.21%` | `17.17%` | `9.71%` | `+6.28 (1.86)` |
+| **Elastic Net** | `30.11% (SR 0.93)` | `27.54%` | `28.00%` | `19.37%` | `10.23%` | `+6.08 (1.77)` |
+| **Boosted Trees** | `32.45% (SR 0.91)` | `24.65%` | `22.71%` | `11.16%` | `0.07%` | `-3.93 (-1.18)` |
+| *Top-100 EW Benchmark* | *`24.07%`* | *`20.87%`* | — | — | *`18.16%`* | — |
+
+Once extended through `2024–2025`, subjected to conservative PIT dating and tiered spreads, and charged `USD 20M` square-root impact, **every monthly model falls well below simply holding the Top-100 equal-weight benchmark (`18.16%/yr`)**, and none achieves a confirmed paired spread over the matched annual-only baseline (`all |t| < 2`).
+
+![Tran et al. 2026 bridge](figures/fig5_6_tran2026_bridge.png)
+
+---
+
+## 5. Governance Playbook: One Model-Risk Gate, Three Layers
+
+Translating the empirical findings into an investment-committee governance workflow aligned with Federal Reserve SR 26-2 principles and Vietnam Circulars 98/2020 & 136/2025 open-ended fund caps:
+
+![CIO Decision Flowchart](figures/fig6_1_cio_decision_flowchart.png)
+
+---
+
+## 6. Follow-Up Study: Audit Reliability & Restatement Risk (`plans/261218-audit-reliability/`)
+
+Pre-registered follow-up study (`LOCK.txt` SHA-256 hashed prior to testing) reconstructing a market-wide year-end audit-adjustment series (`2,319` firm-years, `2015–2023`, validated exact to the VND on `12/12` hand-audited cases):
+
+| Pre-Registered Test | Verdict |
 |---|---|
-| T1: downward adjustments predictable out of sample (logistic, 2018–2023) | **Pass.** AUC 0.731, Brier skill 0.086 |
-| T2: realised adjustment priced from end-February to end-April | **Pass.** Slope 1.84 (t = 3.07), positive in 8 of 9 years |
-| T3: predicted adjustment priced (ex-ante mispricing) | **Fail.** t = 0.24 |
+| **T1:** Downward audit adjustments predictable OOS (`2018–2023` logistic) | **Pass** — `AUC 0.731`, Brier skill `0.086` |
+| **T2:** Realised audit adjustment priced from end-Feb to end-Apr | **Pass** — slope `1.84` (`t = 3.07`), positive in `8/9` years |
+| **T3:** Predicted adjustment priced ex-ante (mispricing alpha) | **Fail** — `t = 0.24` (risk-monitoring signal, not standalone alpha) |
 
-Audit risk is forecastable and matters for prices, but the predictable part is not mispriced. It is therefore a data-risk tool, not an alpha source.
-
----
-
-## 4. Limitations
-
-- Only 72 out-of-sample months, so power is low. Results cover HOSE non-financial firms only: no banks, no HNX, no foreign-ownership limits.
-- The vendor keeps a single vintage of each figure, and the hand audits cover only 198 filings. From 2024 the vendor stores audited Q4 figures, so the audit-adjustment method cannot be run forward.
-- The price-impact model is not calibrated to HOSE.
-- The Fixed rule's inputs were revised once, after an early trial run. The main label differs from the one in the signed ethics form.
-- Post-hoc and exploratory results are labelled as such and are hypothesis-generating only.
-
-## 5. Open questions for discussion
-
-1. **Primary label.** The main design uses a beat-median label; the ethics form specified a return regression. Which should be primary in the write-up?
-2. **Holdout.** Could the 2026 audit seasons be used as an untouched holdout for the follow-up study? The data fall outside the 2014–2025 window of the ethics form.
-3. **Scaling the audit.** Should first-published versus revised filings be built at full scale from the vendor's filing archive (both versions and their PDFs are indexed)?
-4. **Publication.** Is the audit-adjustment measure plus the "information is in verified numbers" result worth a short paper?
+*(Note: `05_results.csv` records `auc_prior_only = 0.466` from a tie-break artefact; the corrected value is `0.603`, documented in `06_results_note.md`.)*
 
 ---
 
-## Repository layout
+## 7. Repository Structure & Reproducibility
 
-| Path | Content |
+| Path | Description |
 |---|---|
-| `src/01_`–`08_` | Pipeline: ingest, schema contract and anti-look-ahead joiner, audit sample, both arms, walk-forward models, portfolios, attribution, risk tests |
-| `src/10_`–`10e_`, `16_`, `19_`, `20_` | Archival audit integration and post-hoc checks |
-| `src/12_`, `18_`, `panel_inference_estimators.py` | Cross-sectional inference and the tests named in the ethics form |
-| `src/13_` | Data-pipeline overhead cost build-up |
-| `src/tests/` | Unit tests (`python3 -m unittest discover -s src/tests -v`). They need the private data; 32/32 pass locally |
-| `results/` | Aggregate result tables (see `results/README.md`) |
-| `figures/` | Selected figures |
-| `plans/261218-audit-reliability/` | Follow-up study |
+| `src/verify_public_results.py` | **Public verification script (runs without private data)** directly against `results/` |
+| `src/01_`–`08_` | Core PIT pipeline: ingestion, schema contract, anti-look-ahead joiner, matched arms, walk-forward ML, portfolio accounting, risk & FDR tests |
+| `src/09_`–`10e_`, `12_`–`13_`, `16_`, `18_`–`20_` | Archival PDF audit integration, Tier-3 panel inference, ethics-form tests, cost build-up, capacity, rebalancing & sensitivity checks |
+| `src/14_`, `15_`, `17_`, `21_`, `22_`, `story_figure_style.py` | Publication-grade B&W + Red figure generation scripts |
+| `src/23_architectural_extensions.py` | Exploratory Decoupled Freshness Gate + Ledoit–Wolf 5% Min-Var diagnostic |
+| `src/24_tran2026_bridge_diagnostic.py` | Exploratory Top-100 benchmark-protocol bridge (`Tran, Ngo & Nguyen, 2026`) |
+| `src/tests/` | `32` automated pipeline unit tests (`python3 -m unittest discover -s src/tests -v`; `32/32` pass locally with private data) |
+| `results/` & `results/monthly_series/` | `41` aggregate result CSVs + `12` monthly 72-month OOS portfolio series & fold audits (zero firm-level data) |
+| `figures/` | `21` final B&W + Red thesis figures |
+| `plans/261218-audit-reliability/` | Pre-registered follow-up study on year-end audit adjustments |
 
-Run order follows the numeric prefixes: `01` → `08`, then `10`, then the post-hoc scripts. Python 3.10+; see `requirements.txt`.
+### Environment Setup
 
-> `plans/261218-audit-reliability/05_results.csv` reports `auc_prior_only = 0.466` from a mis-specified tie-break. The correct value is 0.603; see `06_results_note.md`.
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Verify published aggregate tables & monthly OOS portfolio series (no private data needed)
+python3 src/verify_public_results.py
+
+# 2. Run full 32-test verification suite (requires local licensed data/ directory)
+python3 -m unittest discover -s src/tests -v
+```

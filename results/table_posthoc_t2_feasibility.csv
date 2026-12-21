@@ -1,0 +1,6 @@
+sample_slice,n_q5_events,n_q1_events,mean_rt_tiered_bps,q5_gross_vs_ew_pct,q1_gross_vs_ew_pct,q5_minus_q1_pct,q5_net_30ow_pct,q5_net_50ow_pct,q5_net_tiered_pct,month_cluster_t_tiered
+"Full PIT (2017–2025, ADTV ≥ 1B)",1100,1050,91.1,0.76,-0.65,1.4,0.16,-0.24,-0.15,-0.96
+"OOS Window (2020–2025, ADTV ≥ 1B)",847,784,87.1,1.01,-0.71,1.72,0.41,0.01,0.14,-0.2
+"OOS Institutional (2020–2025, ADTV ≥ 3B)",641,591,63.7,0.9,-0.85,1.75,0.3,-0.1,0.27,0.15
+"Recent Regime (2024–2025, ADTV ≥ 1B)",310,208,87.4,-0.06,-0.88,0.81,-0.66,-1.06,-0.94,0.26
+"Recent Institutional (2024–2025, ADTV ≥ 3B)",228,159,61.3,-0.03,-0.5,0.47,-0.63,-1.03,-0.64,0.76

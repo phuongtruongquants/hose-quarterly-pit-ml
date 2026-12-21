@@ -1,0 +1,11 @@
+arm,fund,fund_vnd_bn,min_liquidity_vnd_bn,median_eligible_names,months_with_20_names,avg_cash_without_topup_pct,avg_cash_pct,max_cash_pct,months_cash_over_1pct
+Quarterly Arm (+PIT Quarterly),USD 5M,125.0,12.5,88.0,72,0.0,0.0,0.0,0
+Quarterly Arm (+PIT Quarterly),USD 10M,250.0,25.0,66.5,68,1.3,0.0,0.0,0
+Quarterly Arm (+PIT Quarterly),VND 400bn,400.0,40.0,50.0,63,4.4,1.6,48.8,4
+Quarterly Arm (+PIT Quarterly),USD 20M,500.0,50.0,43.0,62,6.6,3.0,58.0,7
+Quarterly Arm (+PIT Quarterly),USD 50M,1250.0,125.0,17.0,28,29.2,19.8,94.8,27
+Baseline Arm (Annual-Only),USD 5M,125.0,12.5,88.0,72,0.0,0.0,0.0,0
+Baseline Arm (Annual-Only),USD 10M,250.0,25.0,66.5,68,1.3,0.0,0.0,0
+Baseline Arm (Annual-Only),VND 400bn,400.0,40.0,50.0,63,4.4,1.6,48.8,4
+Baseline Arm (Annual-Only),USD 20M,500.0,50.0,43.0,62,6.6,3.0,58.0,7
+Baseline Arm (Annual-Only),USD 50M,1250.0,125.0,17.0,28,29.2,19.8,94.8,27
